@@ -12,11 +12,25 @@ pipeline {
             }
         }
 
-        stage('Build') {
-            steps {
-                dir('build') {
-                    sh 'cmake --build .'
+        stage('Parallel Build') {
+            parallel {
+
+                stage('Compile Project') {
+                    steps {
+                        dir('build') {
+                            sh 'cmake --build .'
+                        }
+                    }
                 }
+
+                stage('Static Check') {
+                    steps {
+                        sh 'echo "Checking project structure..."'
+                        sh 'ls -R'
+                        sh 'echo "Static Check Completed."'
+                    }
+                }
+
             }
         }
 
@@ -40,7 +54,11 @@ pipeline {
         }
 
         failure {
-            echo 'Build Failed'
+            echo 'Build Failed!'
+        }
+
+        always {
+            echo 'Pipeline Finished.'
         }
     }
 }
